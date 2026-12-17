@@ -1,7 +1,7 @@
 **Goal**: analyze historic DB delay data and provide insights into common patterns.
 (where do delays accumulate, which transfers can be made or not)
 
-The user should be able to look up specific stations, routes and maybe even connections. 
+The user should be able to look up specific stations, routes and maybe even connections.
 
 For the results there is a beautiful moder frondend using niceGUI.
 

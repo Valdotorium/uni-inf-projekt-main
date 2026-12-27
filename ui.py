@@ -165,7 +165,7 @@ def render_results(query: str) -> None:
 
 selected_route: tuple[str, list[str]] | None = None
 
-""" TODO: DAS VERSTEHEN
+#TODO: DAS VERSTEHEN (nächste drei funktionen)
 def suggestion_click_handler(line_name: str, stations: list[str]):
     def handle_click() -> None:
         select_route(line_name, stations)
@@ -221,7 +221,7 @@ def search_route() -> None:
         return
     line_name, stations = selected_route
     render_results(f'{line_name}: {stations[0]} → {stations[-1]}')
-"""
+
 #Nice Aesthetic page header
 def show_page_header() -> None: 
     ui.label('FÄLLTHEUTELEIDERAUS').classes('subheading')

@@ -46,6 +46,7 @@ def show_placeholder(name: str) -> None:
 
 
 #define chart options for echart component, including tooltip, grid, xAxis, yAxis, and series properties. Returns a dictionary of options.
+#echarts documentation: https://echarts.apache.org/en/option.html
 def chart_options(
     categories: list[str],
     values: list[float],

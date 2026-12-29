@@ -9,15 +9,15 @@ class Catalog:
 
         # Linienverzeichnis einlesen
         self.lines = pd.read_parquet(
-            line_path,columns=[
-                "line_id",
-                "direction_id",
-                "service_type",
-                "line_number",
-                "line_display_name",
-                "display_name",
-                "served_evas",
-                "observed_sequences",
-                "show_in_ui"
+            line_path, columns=[
+                "line_id", # Eindeutige ID einer Linie (Hin- und Rückfahrt)
+                "direction_id", # Eindeutige ID einer bestimmten Fahrtrichtung
+                "service_type", # Nur Zuggattung (ICE, IC, RE, RB, S ...)
+                "line_number", # Ermittelte Liniennummer (z.B. S7, MEX13)
+                "line_display_name", # Anzeigename der gesamten Linie mit Start- und Endbahnhof (↔)
+                "display_name", # Anzeigename einer einzelnen Fahrtrichtung (→)
+                "served_evas", # EVA-Nummern aller erfassten Haltestellen der Linienrichtung
+                "observed_sequences", # Welche Bahnhöfe in Linienrichtung nacheinander angefahren werden
+                "show_in_ui" # Boolean: Soll die Linie angezeigt werden ?(wegen evtl. nicht richtiger fahrt-/linienzuordnung)
             ]
         )

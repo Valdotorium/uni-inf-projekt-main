@@ -11,6 +11,7 @@ class Catalog:
         self.lines = pd.read_parquet(
             line_path, columns=[
                 "line_id", # Eindeutige ID einer Linie (Hin- und Rückfahrt)
+                "ride_ids" #Zuordnung der linien zwischen line_data.parquet und main_data.parquet für analyse
                 "direction_id", # Eindeutige ID einer bestimmten Fahrtrichtung
                 "service_type", # Nur Zuggattung (ICE, IC, RE, RB, S ...)
                 "line_number", # Ermittelte Liniennummer (z.B. S7, MEX13)

@@ -1,5 +1,5 @@
 from pathlib import Path
-from read_catalog_data import Catalog
+from frontend.read_catalog_data import Catalog
 
 # Dateipfade festlegen
 station_path = Path("catalogs/station_catalog.parquet")

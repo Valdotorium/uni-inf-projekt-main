@@ -24,7 +24,8 @@ class Catalog:
                 "served_evas", # EVA-Nummern nicht aller erfassten Haltestellen der Linienrichtung
                 "observed_sequences", # Welche Bahnhöfe in Linienrichtung nacheinander angefahren werden
                 "show_in_ui", # Boolean: Soll die Linie angezeigt werden ?(wegen evtl. nicht richtiger fahrt-/linienzuordnung)
-                "station_names", # List of station names corresponding to the served_evas
-                "serverd_station_names" # List of all station names for every trip on a line
+                "station_names", # station names corresponding to the served_evas
+                "serverd_station_names" # all station names for every trip on a line
+                "observed_station_names" # Separate chronological lists of station names within a line for each unique stopping pattern
             ]
         )

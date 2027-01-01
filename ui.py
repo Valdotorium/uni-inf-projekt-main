@@ -80,6 +80,7 @@ with ui.column().classes('mx-auto w-full max-w-7xl px-5 pb-12 pt-10 md:px-8 md:p
     #page title, displayed in page "body"
     components.title()
 
+    #search input fields and button, handling search functionalities
     components.search_input(lines, stations, handle_search)
 
     #TBA

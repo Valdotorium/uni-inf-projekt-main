@@ -1,6 +1,7 @@
 from nicegui import ui
 from collections.abc import Callable
 from .read_catalog_data import lineEntry
+from .search_utils import find_station_in_line, find_route_in_line, get_line_direction, filter_by_service_type, filter_by_name
 
 """
 Hier werden wiederverwendbare UI-Komponenten fürs Frontend definiert,
@@ -51,33 +52,10 @@ def header() -> None:
         with ui.row().classes('items-center gap-3'):
             ui.link('GitHub', 'https://github.com/Valdotorium/uni-inf-projekt-main').classes('text-md text-[#9aa6ba] hover:text-[#172033] no-underline')
 
-"""
-Überprüft, ob eine Station in einer Linienrichtung vorkommt.
-"""
-def find_station_in_line(station: str, seq: list[str]| None) -> bool:
-    """Überprüft, ob eine Haltestelle in einer Linienrichtung vorkommt."""
-    if station in seq:
-        return True
-    return False
-
-"""
-Überprüft, ob eine Strecke in einer Linienrichtung vorkommt.
-"""
-
-def find_route_in_line(origin: str, destination: str, seq: list[str] | None) -> bool:
-
-    try:
-        origin_index = seq.index(origin)
-        destination_index = seq.index(destination)
-        if origin_index < destination_index:
-            return True
-    except ValueError:
-        pass
-
-    return False
 
 #field where users can input search and filters
 def search_input(
+
     lines: list[lineEntry],
     stops_list: list[str],
     on_search: Callable[[query], None],
@@ -88,8 +66,7 @@ def search_input(
 
     #sucht passende linien für die gewählte Strecke oder Haltestelle, unabhängig vom Suchmodus
     def matching_lines(search_type: str, data: list[str]) -> list[str]:
-        print(f'Finding matching lines for {search_type} with data: {data}')
-        """Findet Linien, deren Fahrfolge die gewählte Station oder Strecke bedient."""
+        """Findet Linien, deren Fahrfolge die gewählte Station oder Strecke bedient. Filtert nach service_type, Richtung und Linienname wenn erfordert"""
         matches = []
         for line in lines:
             line_name = line.line_name
@@ -113,21 +90,29 @@ def search_input(
                 else:
                     print(f'Line {line_name} in direction {line.stop_names[-1]} serves route {data[0]} to {data[1]}')
             if serves_selection:
-                #fügt linie der Liste hinzu, wenn sie die Strecke oder Haltestelle in einer bestimmten Richtung bedient. Zeigt ebenfalls endhaltestelle an.
-                matches.append({"name": line_name, "direction": line.stop_names[-1], "direction_id": line.direction_id})
+
+                #text, der neben dem Liniennamen stehen soll.
+                direction_stop = get_line_direction(line, data)
+
+                #Fügt linie zu potenziellen Ergebnissen hinzu
+                matches.append({"name": line_name, "direction": direction_stop, "direction_id": line.direction_id, "type": line.type})
         print(
             f'Found {len(matches)} matching lines for {search_type} {data[0]} {data[1] if search_type == "route" else ""}'
         )
         #jetzt haben wir alle linien, die die angegebene strecke bzw station bedienen. Jetzt wollen wir noch nach Zugtyp filtern.
-        #der Zugtyp ist im textfeld "Zuggattung" angegeben. Wir müssen also die linien nach dem Zugtyp filtern, der in der linienliste enthalten ist.
-        if train_type.value:
-            train_type_value = train_type.value.strip().upper()
+        #Filtern nach Liniennamen: Nur Linien, bei denen der gesuchte Text im Namen vorkommt
+        if name_filter.value:
+            name_filter_value = name_filter.value.strip().upper()
             matches = [
-                line for line in matches if train_type_value in line["name"].upper()
+                line for line in matches if name_filter_value in line["name"].upper()
             ]
             print(
-                f'Filtered lines by train type {train_type_value}, {len(matches)} lines remain.'
+                f'Filtered lines by name {name_filter_value}, {len(matches)} lines remain.'
             )
+
+        #apply additional filters
+        matches = filter_by_service_type(matches, service_type_filter.value)
+        matches = filter_by_name(matches, name_filter.value)
         #sort matches by line display name
         matches.sort(key=lambda x: x["name"])
         return matches
@@ -152,7 +137,6 @@ def search_input(
                 return
             selected_type = 'route'
             selected_data = [origin, destination]
-            heading = 'Linien auf dieser Strecke'
         else:
             station = station_stop.value
             if not station:
@@ -160,7 +144,7 @@ def search_input(
                 return
             selected_type = 'station'
             selected_data = [station]
-            heading = 'Linien an dieser Haltestelle'
+
 
         #finde alle Linien die auf der Strecke oder an der Haltestelle halten und zeige sie als Checkboxen an
         #die checkboxen zeigen den Namen der Linie und die Endhaltestelle an, um die Richtung zu verdeutlichen
@@ -168,20 +152,19 @@ def search_input(
         candidates = matching_lines(selected_type, selected_data)
         line_choices.set_visibility(True)
         with line_choices:
-            ui.label(heading).classes('mb-2 font-semibold text-[#172033]')
             if not candidates:
                 ui.label('Für diese Auswahl wurden keine passenden Linien gefunden.').classes(
                     'muted text-sm'
                 )
                 return
-            with ui.row().classes('w-full flex-wrap gap-2'):
+            with ui.expansion(f'({len(candidates)}) Verfügbare Linien ').classes('w-full flex-wrap gap-2'):
                 for line in candidates:
                     #display the line name big and the direction small, with a checkbox to select it
                     direction_id = line["direction_id"]
                     line_checkboxes[direction_id] = ui.checkbox(
                         f'{line["name"]} → {line["direction"]}',
                         value=previous_selection.get(direction_id, True),
-                    ).classes('rounded-lg bg-white px-3 py-1 shadow-sm')
+                    ).props('dense').classes('rounded-lg bg-white px-2 py-1 shadow-sm text-xs text-[#555555] hover:bg-sky-50')
 
     def change_search_mode() -> None:
         """Setzt alte Eingaben zurück, damit keine Linien der vorherigen Suche übrig bleiben."""
@@ -264,8 +247,14 @@ def search_input(
     # Zeit- und Tagesfilter gelten unabhängig davon, ob nach Strecke oder Station gesucht wird.
     with ui.expansion('Weitere Filter', icon='tune').classes('mt-3 w-full'):
         with ui.element('div').classes('grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'):
-            time_from = ui.input('Uhrzeit ab').props('type=time')
-            time_to = ui.input('Uhrzeit bis').props('type=time')
+            time_from = ui.input(
+                'Uhrzeit ab',
+                on_change=lambda _: update_line_choices(),
+            ).props('type=time')
+            time_to = ui.input(
+                'Uhrzeit bis',
+                on_change=lambda _: update_line_choices(),
+            ).props('type=time')
             weekday = ui.select(
                 {
                     None: 'Alle Wochentage',
@@ -279,18 +268,22 @@ def search_input(
                 },
                 value=None,
                 label='Wochentag',
+                on_change=lambda _: update_line_choices(),
             )
-            train_type = ui.input('Zuggattung', placeholder='z. B. RE, RB oder S')
+            name_filter = ui.input(
+                'Name',
+                placeholder='z.B Liniennummern',
+                on_change=lambda _: update_line_choices(),
+            )
+            service_type_filter = ui.input(
+                'Zuggattung',
+                placeholder='z.B ICE, IC, RE, RB, S ...',
+                on_change=lambda _: update_line_choices(),
+            )
             filter_for_direction_checkbox = ui.checkbox(
                 'Richtung der Linie berücksichtigen',
                 value=True,
-            )
-            ui.button(
-                'Filter anwenden',
-                icon='refresh',
-                on_click=update_line_choices,
-            ).props('unelevated').classes(
-                'rounded-lg bg-sky-200 px-4 py-2 font-semibold text-slate-800 hover:bg-sky-300'
+                on_change=lambda _: update_line_choices(),
             )
 
     #linien (nach denen man ggf. filtern kann)

@@ -21,9 +21,10 @@ class Catalog:
                 "line_number", # Ermittelte Liniennummer (z.B. S7, MEX13)
                 "line_display_name", # Anzeigename der gesamten Linie mit Start- und Endbahnhof (↔)
                 "display_name", # Anzeigename einer einzelnen Fahrtrichtung (→)
-                "served_evas", # EVA-Nummern aller erfassten Haltestellen der Linienrichtung
+                "served_evas", # EVA-Nummern nicht aller erfassten Haltestellen der Linienrichtung
                 "observed_sequences", # Welche Bahnhöfe in Linienrichtung nacheinander angefahren werden
                 "show_in_ui", # Boolean: Soll die Linie angezeigt werden ?(wegen evtl. nicht richtiger fahrt-/linienzuordnung)
                 "station_names" # List of station names corresponding to the served_evas
+                "serverd_station_names" # List of all station names for every trip on a line
             ]
         )
